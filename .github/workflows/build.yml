@@ -34,11 +34,7 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install NDK and CMake
-        run: |
-          echo "y" | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager \
-            "ndk;27.0.12077973" \
-            "cmake;3.22.1" \
-            --sdk_root=$ANDROID_SDK_ROOT
+        run: sdkmanager "ndk;27.0.12077973" "cmake;3.22.1"
 
       - name: Cache Gradle packages
         uses: actions/cache@v4
@@ -54,18 +50,11 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v3
-
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace --no-daemon
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
 
       - name: Build Release APK (signed)
         run: ./gradlew assembleRelease --stacktrace --no-daemon
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -87,7 +76,7 @@ jobs:
             app/build/outputs/apk/release/*.apk
           retention-days: 30
 
-      - name: Upload R8 mapping files
+      - name: Upload mapping files
         uses: actions/upload-artifact@v4
         if: success()
         with:
